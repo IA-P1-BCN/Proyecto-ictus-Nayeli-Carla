@@ -129,6 +129,102 @@ no vistas; `tests/test_api.py` comprueba `/health`, `/predict` con un paciente v
 un paciente sin `bmi` y cuatro entradas inválidas (campo faltante, tipo incorrecto,
 valor fuera de rango y categoría desconocida). Usan fixtures pequeñas: no leen el CSV.
 
+## Informe de rendimiento
+
+Modelo final: pipeline de preprocesado + regresión logística, entrenado con sobremuestreo
+solo en train y **umbral 0,55** elegido en validación. El test se evaluó **una sola vez**,
+después de fijar modelo y umbral. Cifras completas en [`reports/informe_metricas.json`](reports/informe_metricas.json).
+
+### Resultado en test
+
+| Métrica | Valor |
+| --- | --- |
+| Recall (clase positiva) | **0,660** (33 de 50 ictus detectados) |
+| Precisión | 0,138 |
+| F1 | 0,228 |
+| AUC-ROC | 0,808 |
+| Accuracy | 0,775 (informativa: el modelo tonto da ~0,95 con recall 0) |
+
+Matriz de confusión en test:
+
+|  | Predice 0 | Predice 1 |
+| --- | --- | --- |
+| Real 0 | 740 (TN) | 207 (FP) |
+| Real 1 | 17 (FN) | 33 (TP) |
+
+Se detectan 33 de los 50 casos reales, con 17 falsos negativos. Como el coste de perder
+un caso es alto, se prefiere ese nivel de falsos positivos (revisión médica) antes que
+bajar el recall.
+
+### TRAIN / VALIDACIÓN / TEST
+
+| Split | Recall | Precisión | F1 | AUC-ROC |
+| --- | --- | --- | --- | --- |
+| Train | 0,799 | 0,155 | 0,260 | 0,849 |
+| Validación | 0,755 | 0,152 | 0,253 | 0,860 |
+| Test | 0,660 | 0,138 | 0,228 | 0,808 |
+
+La diferencia de recall train/test es **0,139 (13,9 puntos)**, por encima del aviso de
+5 puntos del briefing. Es una señal de alarma, no un número para ajustar mirando el test.
+Dos causas probables: (1) solo hay 50 positivos en test, así que 7 casos menos cambian
+el recall casi 14 puntos; (2) el sobremuestreo puede memorizar parte de la minoría de train.
+No se ha reentrenado ni movido el umbral después de ver el test; la mitigación futura sería
+más regularización y validación cruzada (nivel medio), no tocar el test.
+
+### Variables con más peso
+
+Coeficientes del modelo final (ya estandarizado por el pipeline):
+
+| Variable | Coeficiente |
+| --- | --- |
+| `age` | +1,920 |
+| `work_type_children` | +1,789 |
+| `work_type_Govt_job` | −0,782 |
+| `smoking_status_smokes` | +0,598 |
+| `work_type_Self-employed` | −0,449 |
+
+La edad es la variable dominante; el tipo de trabajo y el hábito de fumar aportan señal.
+`work_type_children` está muy correlacionado con edad baja: hay que leerlo con cautela.
+
+### Baseline vs red neuronal
+
+Métricas de **validación** de los cinco runs registrados en MLflow (mismo protocolo):
+
+| Experimento | Recall | Precisión | F1 | AUC-ROC |
+| --- | --- | --- | --- | --- |
+| `baseline_logreg` (umbral 0,5) | 0,000 | 0,000 | 0,000 | 0,867 |
+| `red_base` | 0,082 | 0,250 | 0,123 | 0,787 |
+| `red_class_weight` | 0,367 | 0,148 | 0,211 | 0,748 |
+| `red_umbral` | 0,306 | 0,136 | 0,189 | 0,748 |
+| `red_regularizada` | **0,776** | 0,156 | **0,259** | 0,851 |
+
+Aplicando la regla a esta tabla, la candidata ganadora en validación es
+`red_regularizada` (recall 0,776 y precisión 0,156). La decisión definitiva del modelo
+final corresponde a la issue #10, que deberá registrar ese run como `stage=final`.
+El artefacto que consume hoy la API es el pipeline lineal del issue #7 (recall 0,755
+en validación), interpretable y reproducible; se sustituirá al integrar la issue #10.
+No se ha reajustado nada mirando el test. Las redes se ejecutaron con `MLPClassifier`
+porque TensorFlow está bloqueado en este equipo (`backend=sklearn-MLP`).
+
+### Limitaciones
+
+- Dataset **retrospectivo**: indica si el paciente *tuvo* un ictus, no si lo tendrá.
+- Solo un ~5 % de positivos (248 de 4981): la accuracy engaña y la precisión es frágil.
+- Prototipo de apoyo a la decisión médica, no un diagnóstico ni un predictor de riesgo futuro.
+- El salto train/test y el pequeño número de positivos en test exigen cautela al generalizar.
+
+### Reproducibilidad
+
+```bash
+python -m src.preprocesado     # preprocesador ajustado solo con train
+python -m src.evaluacion       # índices 60/20/20 con semilla 42
+python -m src.desbalance       # estrategia y umbral (config.json)
+python -m src.entrenar_final   # artefacto de la API
+python -m src.train            # 5 experimentos en MLflow
+python -m src.informe          # métricas del informe (test una sola vez)
+pytest                         # 12 tests
+```
+
 ## Estructura del repositorio
 
 ```
