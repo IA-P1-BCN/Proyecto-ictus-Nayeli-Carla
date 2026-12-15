@@ -1,0 +1,145 @@
+{
+  "semilla": 42,
+  "umbral": 0.5,
+  "nota": "Métricas de train y validación. El test no se ha evaluado.",
+  "resultados": [
+    {
+      "experimento": "modelo_tonto",
+      "umbral": 0.5,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "auc_roc": 0.5,
+      "accuracy": 0.9501338688085676,
+      "matriz_confusion": [
+        [
+          2839,
+          0
+        ],
+        [
+          149,
+          0
+        ]
+      ],
+      "split": "train"
+    },
+    {
+      "experimento": "modelo_tonto",
+      "umbral": 0.5,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "auc_roc": 0.5,
+      "accuracy": 0.9508032128514057,
+      "matriz_confusion": [
+        [
+          947,
+          0
+        ],
+        [
+          49,
+          0
+        ]
+      ],
+      "split": "validacion"
+    },
+    {
+      "experimento": "logreg_sin_ajuste",
+      "umbral": 0.5,
+      "recall": 0.006711409395973154,
+      "precision": 1.0,
+      "f1": 0.013333333333333334,
+      "auc_roc": 0.8487911661871678,
+      "accuracy": 0.9504685408299867,
+      "matriz_confusion": [
+        [
+          2839,
+          0
+        ],
+        [
+          148,
+          1
+        ]
+      ],
+      "split": "train"
+    },
+    {
+      "experimento": "logreg_sin_ajuste",
+      "umbral": 0.5,
+      "recall": 0.0,
+      "precision": 0.0,
+      "f1": 0.0,
+      "auc_roc": 0.8667327543477792,
+      "accuracy": 0.9508032128514057,
+      "matriz_confusion": [
+        [
+          947,
+          0
+        ],
+        [
+          49,
+          0
+        ]
+      ],
+      "split": "validacion"
+    },
+    {
+      "experimento": "logreg_balanced",
+      "umbral": 0.5,
+      "recall": 0.8187919463087249,
+      "precision": 0.14219114219114218,
+      "f1": 0.2423038728897716,
+      "auc_roc": 0.8498029602067084,
+      "accuracy": 0.7446452476572959,
+      "matriz_confusion": [
+        [
+          2103,
+          736
+        ],
+        [
+          27,
+          122
+        ]
+      ],
+      "split": "train"
+    },
+    {
+      "experimento": "logreg_balanced",
+      "umbral": 0.5,
+      "recall": 0.7959183673469388,
+      "precision": 0.14606741573033707,
+      "f1": 0.2468354430379747,
+      "auc_roc": 0.8635648557205353,
+      "accuracy": 0.7610441767068273,
+      "matriz_confusion": [
+        [
+          719,
+          228
+        ],
+        [
+          10,
+          39
+        ]
+      ],
+      "split": "validacion"
+    }
+  ],
+  "cv_logreg_balanced_train": {
+    "recall": {
+      "media": 0.799,
+      "desviacion": 0.086
+    },
+    "precision": {
+      "media": 0.14,
+      "desviacion": 0.01
+    },
+    "f1": {
+      "media": 0.238,
+      "desviacion": 0.017
+    },
+    "auc_roc": {
+      "media": 0.837,
+      "desviacion": 0.023
+    }
+  }
+}
