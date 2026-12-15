@@ -88,7 +88,7 @@ def _probabilidades(modelo, X) -> np.ndarray:
     """Interfaz única para modelos sklearn y Keras."""
     if hasattr(modelo, "predict_proba"):
         return modelo.predict_proba(X)[:, 1]
-    return modelo.predict(X).reshape(-1)
+    return modelo.predict(X, verbose=0).reshape(-1)
 
 
 def definir_runs(config: dict) -> list[dict]:
@@ -143,6 +143,10 @@ def definir_runs(config: dict) -> list[dict]:
 def registrar_run(spec: dict, X_train, y_train, X_val, y_val, backend: str) -> dict:
     """Entrena, evalúa en validación y registra parámetros, métricas y artefactos."""
     parametros = spec["parametros"]
+    if backend == "keras":
+        from tensorflow import keras
+
+        keras.utils.set_random_seed(SEMILLA)  # same weights init on every run
     modelo = nuevo_modelo(spec["tipo"], parametros, backend)
 
     pesos = None
@@ -188,15 +192,33 @@ def registrar_run(spec: dict, X_train, y_train, X_val, y_val, backend: str) -> d
             # Keras: el preprocesado ya está ajustado y guardado por el issue #3.
             from src.preprocesado import cargar_preprocesador
 
+            from tensorflow import keras
+
             preprocessor = cargar_preprocesador()
             X_train_t = preprocessor.transform(X_train)
             X_val_t = preprocessor.transform(X_val)
+
+            # Keras needs a {class: weight} dict, not the string "balanced"
+            class_weight = None
+            if spec["sample_weight"]:
+                n, n_pos = len(y_train), int(y_train.sum())
+                class_weight = {0: n / (2 * (n - n_pos)), 1: n / (2 * n_pos)}
+
+            callbacks = []
+            if parametros.get("early_stopping"):
+                callbacks.append(
+                    keras.callbacks.EarlyStopping(
+                        monitor="val_loss", patience=20, restore_best_weights=True
+                    )
+                )
             modelo.fit(
                 X_train_t,
                 y_train,
+                validation_data=(X_val_t, y_val),
                 epochs=parametros["epochs"],
                 batch_size=32,
-                class_weight="balanced" if spec["sample_weight"] else None,
+                class_weight=class_weight,
+                callbacks=callbacks,
                 verbose=0,
             )
             y_prob = _probabilidades(modelo, X_val_t).reshape(-1)
