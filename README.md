@@ -82,6 +82,42 @@ de scikit-learn (`sklearn-MLP`). Este último se usa automáticamente cuando la 
 nativa de TensorFlow no puede cargarse por restricciones del sistema; las métricas y el
 protocolo son idénticos en ambos casos.
 
+## API (FastAPI)
+
+Primero generamos el artefacto y arrancamos la API:
+
+```bash
+python -m src.entrenar_final
+uvicorn api.app:app --reload
+```
+
+La documentación interactiva está en `http://127.0.0.1:8000/docs`. Comprobación rápida:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+```bash
+curl -X POST http://127.0.0.1:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{
+    "gender": "Female",
+    "age": 67.0,
+    "hypertension": 0,
+    "heart_disease": 1,
+    "ever_married": "Yes",
+    "work_type": "Private",
+    "Residence_type": "Urban",
+    "avg_glucose_level": 228.69,
+    "bmi": 36.6,
+    "smoking_status": "formerly smoked"
+  }'
+```
+
+Respuesta: `probabilidad`, `clase` (según el umbral guardado) y `modelo_version`.
+`bmi` puede omitirse: el pipeline lo imputa. Los campos inválidos devuelven 422 y, si
+falta el artefacto, `/health` devuelve `degraded` y `/predict` un 503.
+
 ## Estructura del repositorio
 
 ```
