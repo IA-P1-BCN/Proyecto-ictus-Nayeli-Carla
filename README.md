@@ -29,7 +29,22 @@ mlflow ui --backend-store-uri mlruns   # interfaz de experimentos
 uvicorn api.app:app --reload           # API (hito 4)
 streamlit run app.py                   # demo (hito 4)
 pytest                                 # tests (nivel medio)
+python -m src.preprocesado             # ajusta y guarda modelos/preprocesador.joblib
 ```
+
+## Preprocesado
+
+[`src/preprocesado.py`](src/preprocesado.py) es la única fuente de verdad. Expone:
+
+- `preparar_datos(df)` → `(X, y)`, sin tocar el target ni el `id`.
+- `construir_preprocesador()` → imputación de nulos (mediana en numéricas, moda en categóricas),
+  escalado y *one-hot*; se devuelve sin ajustar.
+- `crear_pipeline(modelo, preprocesador)` → `Pipeline` de sklearn listo para entrenar.
+- `guardar_preprocesador()` / `cargar_preprocesador()` → artefacto en `modelos/preprocesador.joblib`.
+
+El artefacto se ajusta **solo con train** (`python -m src.preprocesado`, split 60/20/20 estratificado
+y semilla 42). El mismo objeto lo cargan después los experimentos y la API, así que no hay fuga de datos
+ni transformaciones distintas entre entrenamiento y predicción.
 
 ## Estructura del repositorio
 
