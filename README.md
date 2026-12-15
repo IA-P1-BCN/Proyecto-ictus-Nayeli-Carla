@@ -338,7 +338,7 @@ pytest                         # 16 tests
 ├── app.py           # demo de Streamlit
 ├── modelos/         # artefactos (pipeline + configuración)
 ├── tests/           # pytest
-├── docs/            # protocolo de evaluación e informe
+├── docs/            # protocolo de evaluación y guion de la demo
 ├── reports/figures/ # gráficos generados
 ├── requirements.txt
 ├── .env.example
@@ -347,11 +347,20 @@ pytest                         # 16 tests
 
 ## Flujo de trabajo
 
-- `main`: estado estable.
-- `dev`: rama de integración del equipo.
-- `feat/issue-N-...`: una rama por issue. Los cambios se revisan antes de integrarse.
+- `main`: estado estable, para la entrega.
+- `dev`: rama de integración del equipo (rama por defecto).
+- Una rama por issue, creada desde la propia issue (`N-hito-...`) o como `feat/issue-N-...`.
+  Se integra en `dev` con una Pull Request que la cierra (`Closes #N`).
+- Commits con el formato `tipo(#issue): qué cambia` (`feat`, `fix`, `docs`, `test`, `build`).
+- Tablero Kanban: [Proyecto ictus · Nayeli & Carla](https://github.com/orgs/IA-P1-BCN/projects/83)
+  (Backlog → In progress → In review → Done).
 
 Cada commit debe explicar **qué** cambia y por qué. No se suben datos, `mlruns/` ni secretos.
+
+## Presentación
+
+Guion de la demo, cifras clave, reparto de preguntas y plan B en
+[`docs/guion_demo.md`](docs/guion_demo.md).
 
 ---
 
