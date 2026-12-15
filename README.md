@@ -1,5 +1,62 @@
 # Proyecto Data Science: riesgo de ictus con redes neuronales y MLOps
 
+## Puesta en marcha
+
+Requiere Python 3.12.
+
+```bash
+# 1. Clonar y entrar
+git clone https://github.com/IA-P1-BCN/Proyecto-ictus-Nayeli-Carla.git
+cd Proyecto-ictus-Nayeli-Carla
+
+# 2. Entorno virtual e instalación
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# 3. Configuración (opcional pero recomendada)
+cp .env.example .env
+
+# 4. Datos: descargar el CSV desde el enlace de la sección "Datos"
+#    y dejarlo en data/stroke_dataset.csv (NO se sube a Git).
+```
+
+Comandos habituales (se irán añadiendo con cada hito):
+
+```bash
+jupyter notebook                       # notebooks de EDA y modelado
+mlflow ui --backend-store-uri mlruns   # interfaz de experimentos
+uvicorn api.app:app --reload           # API (hito 4)
+streamlit run app.py                   # demo (hito 4)
+pytest                                 # tests (nivel medio)
+```
+
+## Estructura del repositorio
+
+```
+├── data/            # CSV ignorado por Git + índices de splits
+├── notebooks/       # EDA y experimentación
+├── src/             # preprocesado, entrenamiento, predicción
+├── api/             # FastAPI
+├── modelos/         # artefactos (pipeline + configuración)
+├── tests/           # pytest
+├── docs/            # protocolo de evaluación e informe
+├── reports/figures/ # gráficos generados
+├── requirements.txt
+├── .env.example
+└── README.md
+```
+
+## Flujo de trabajo
+
+- `main`: estado estable.
+- `dev`: rama de integración del equipo.
+- `feat/issue-N-...`: una rama por issue. Los cambios se revisan antes de integrarse.
+
+Cada commit debe explicar **qué** cambia y por qué. No se suben datos, `mlruns/` ni secretos.
+
+---
+
 ## Planteamiento
 
 El hospital F5 ha recogido datos de salud de sus pacientes y sabe cuáles han sufrido un ictus.
@@ -17,6 +74,7 @@ positiva (de los que sí tuvieron un ictus, cuántos detectamos), sin que la pre
 
 [Stroke Dataset](https://drive.google.com/drive/folders/1zIB19zr1TDA-iGN_KaxxA5owywWEL3Z2).
 La descripción de cada columna está en [Kaggle](https://www.kaggle.com/datasets/fedesoriano/stroke-prediction-dataset).
+Instrucciones para colocarlo en `data/`, en [data/README.md](data/README.md).
 
 ## Cómo se organiza
 

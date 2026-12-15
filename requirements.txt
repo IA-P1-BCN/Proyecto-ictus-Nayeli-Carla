@@ -1,0 +1,28 @@
+# Versiones fijadas para que el entorno sea reproducible
+numpy==2.2.6
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+matplotlib==3.11.2
+seaborn==0.13.2
+notebook==7.5.4
+
+# Modelo
+tensorflow==2.22.0
+imbalanced-learn==0.14.0
+
+# MLOps
+mlflow==3.6.0
+
+# API y demo
+fastapi==0.128.8
+uvicorn==0.41.0
+pydantic==2.12.5
+python-multipart==0.0.20
+httpx==0.28.1
+streamlit==1.68.0
+python-dotenv==1.2.1
+
+# Tests y persistencia
+pytest==9.0.2
+sqlalchemy==2.0.44
