@@ -63,6 +63,25 @@ con `python -m src.evaluacion`. Los índices quedan en `data/splits/splits.npz`.
 El cuaderno [`notebooks/02_desbalance.ipynb`](notebooks/02_desbalance.ipynb) muestra la comparativa.
 El resultado final es **sobremuestreo con umbral 0,55** (recall 0,755 / precisión 0,152 en validación).
 
+## MLflow
+
+`python -m src.train` registra cinco experimentos (`baseline_logreg`, `red_base`,
+`red_class_weight`, `red_umbral` y `red_regularizada`) con **las mismas métricas**
+(recall, precisión, F1, AUC-ROC y accuracy), parámetros explícitos y artefactos
+(pipeline, preprocesador y configuración). Todo en local, dentro de `mlruns/` (ignorado por Git).
+
+Para ver la interfaz:
+
+```bash
+mlflow ui --backend-store-uri mlruns
+# abrir http://127.0.0.1:5000
+```
+
+El parámetro `backend` de cada run indica si se usó Keras (`keras`) o el `MLPClassifier`
+de scikit-learn (`sklearn-MLP`). Este último se usa automáticamente cuando la librería
+nativa de TensorFlow no puede cargarse por restricciones del sistema; las métricas y el
+protocolo son idénticos en ambos casos.
+
 ## Estructura del repositorio
 
 ```
