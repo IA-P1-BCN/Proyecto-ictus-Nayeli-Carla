@@ -71,5 +71,41 @@
       "estrategia": "sobremuestreo",
       "cumple_regla": true
     }
-  ]
+  ],
+  "modelo": "logreg_sobremuestreo",
+  "artefacto": "modelo_final.joblib",
+  "features": [
+    "age",
+    "hypertension",
+    "heart_disease",
+    "avg_glucose_level",
+    "bmi",
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "numericas": [
+    "age",
+    "hypertension",
+    "heart_disease",
+    "avg_glucose_level",
+    "bmi"
+  ],
+  "categoricas": [
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "entrenado_con": "train (60 %, splits.npz)",
+  "metricas_validacion": {
+    "recall": 0.7551020408163265,
+    "precision": 0.1522633744855967,
+    "f1": 0.2534246575342466,
+    "auc_roc": 0.8597073465077689,
+    "accuracy": 0.7811244979919679
+  }
 }

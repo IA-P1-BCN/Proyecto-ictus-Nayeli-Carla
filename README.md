@@ -82,6 +82,19 @@ de scikit-learn (`sklearn-MLP`). Este último se usa automáticamente cuando la 
 nativa de TensorFlow no puede cargarse por restricciones del sistema; las métricas y el
 protocolo son idénticos en ambos casos.
 
+### Modelo final en MLflow
+
+```bash
+python -m src.entrenar_final    # artefacto + config.json (umbral, features, versión)
+python -m src.registrar_final   # run "modelo_final" con tag stage=final
+```
+
+`src/registrar_final.py` no reentrena: sube a MLflow el mismo artefacto que usa la API.
+Crea un run `modelo_final` con el tag **`stage=final`**, sus parámetros, sus métricas de
+validación y la decisión de [`reports/comparativa_decision.json`](reports/comparativa_decision.json),
+y registra el modelo `ictus-riesgo` con el alias **`final`**. En la UI se filtra con
+`tags.stage = "final"`.
+
 ## API (FastAPI)
 
 Primero generamos el artefacto y arrancamos la API:
@@ -153,6 +166,11 @@ no vistas; `tests/test_api.py` comprueba `/health`, `/predict` con un paciente v
 un paciente sin `bmi` y cuatro entradas inválidas (campo faltante, tipo incorrecto,
 valor fuera de rango y categoría desconocida). Usan fixtures pequeñas: no leen el CSV.
 
+`tests/test_prediccion.py` comprueba el artefacto final: la configuración está completa,
+`predecir_paciente()` aplica el umbral guardado, el modelo se carga y predice en un proceso
+limpio y, paciente a paciente, reproduce las métricas de validación del notebook
+`05_comparativa.ipynb`. Este último test se salta si no está el CSV.
+
 ## Informe de rendimiento
 
 Modelo final: pipeline de preprocesado + regresión logística, entrenado con sobremuestreo
@@ -212,23 +230,56 @@ La edad es la variable dominante; el tipo de trabajo y el hábito de fumar aport
 
 ### Baseline vs red neuronal
 
-Métricas de **validación** de los cinco runs registrados en MLflow (mismo protocolo):
+Comparativa completa en [`notebooks/05_comparativa.ipynb`](notebooks/05_comparativa.ipynb) (issue #8):
+los tres candidatos, entrenados solo con train, con el mismo preprocesado y barrido de umbrales
+0,10–0,90 en **validación**. Se muestra la mejor configuración de cada uno que cumple la regla:
+
+| Candidato | Umbral | Recall | Precisión | F1 | AUC-ROC | Ictus detectados |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`logreg_sobremuestreo`** (final) | 0,55 | **0,755** | 0,152 | 0,253 | 0,860 | **37 de 49** |
+| `logreg_balanced` (baseline, #4) | 0,60 | 0,673 | 0,153 | 0,249 | 0,864 | 33 de 49 |
+| `red_keras` (Keras, #6) | 0,65 | 0,633 | 0,172 | 0,271 | 0,853 | 31 de 49 |
+
+La red Keras no mejora al baseline: para llegar a precisión 0,15 necesita subir el umbral
+y pierde 6 ictus frente al modelo final. Las curvas ROC y precision-recall de los tres casi
+se solapan: ordenan a los pacientes de forma muy parecida. Con datos tabulares pequeños y
+una variable dominante (`age`), el modelo lineal basta y es más fácil de explicar.
+
+Runs de MLflow (`python -m src.train`, backend `keras`, métricas de validación con el umbral
+de cada run):
 
 | Experimento | Recall | Precisión | F1 | AUC-ROC |
 | --- | --- | --- | --- | --- |
 | `baseline_logreg` (umbral 0,5) | 0,000 | 0,000 | 0,000 | 0,867 |
-| `red_base` | 0,082 | 0,250 | 0,123 | 0,787 |
-| `red_class_weight` | 0,367 | 0,148 | 0,211 | 0,748 |
-| `red_umbral` | 0,306 | 0,136 | 0,189 | 0,748 |
-| `red_regularizada` | **0,776** | 0,156 | **0,259** | 0,851 |
+| `red_base` | 0,163 | 0,170 | 0,167 | 0,723 |
+| `red_class_weight` | 0,184 | 0,115 | 0,142 | 0,728 |
+| `red_umbral` | 0,184 | 0,118 | 0,144 | 0,728 |
+| `red_regularizada` | 0,653 | 0,155 | 0,250 | 0,814 |
+| **`modelo_final`** (`stage=final`) | **0,755** | 0,152 | 0,253 | 0,860 |
 
-Aplicando la regla a esta tabla, la candidata ganadora en validación es
-`red_regularizada` (recall 0,776 y precisión 0,156). La decisión definitiva del modelo
-final corresponde a la issue #10, que deberá registrar ese run como `stage=final`.
-El artefacto que consume hoy la API es el pipeline lineal del issue #7 (recall 0,755
-en validación), interpretable y reproducible; se sustituirá al integrar la issue #10.
-No se ha reajustado nada mirando el test. Las redes se ejecutaron con `MLPClassifier`
-porque TensorFlow está bloqueado en este equipo (`backend=sklearn-MLP`).
+Las redes sin Dropout ni EarlyStopping (`red_base`, `red_class_weight`, `red_umbral`) entrenan
+300 épocas y sobreajustan (AUC-ROC ~0,72). `red_regularizada` mejora mucho, pero tampoco
+supera al modelo final. Una versión anterior de esta tabla se generó con `MLPClassifier`
+de scikit-learn porque TensorFlow no se podía cargar en ese equipo; ahora las redes son Keras.
+
+### Regla de elección del modelo final
+
+Fijada en [`docs/evaluacion.md`](docs/evaluacion.md) **antes** de entrenar y aplicada solo
+sobre **validación**:
+
+1. Se descartan los experimentos con **precisión < 0,15**.
+2. Entre los restantes, gana el de **mayor recall**.
+3. Empates: se desempata por F1 y después por AUC-ROC.
+4. Si ninguno llega a 0,15, no se relaja la regla: se revisan umbrales o estrategias.
+
+**Por qué esta regla:** en un cribado, un falso negativo es un ictus que no se detecta,
+mientras que un falso positivo solo implica una revisión médica. Por eso se maximiza el recall,
+con un suelo de precisión para que el modelo no marque a casi todos los pacientes.
+
+**Resultado:** gana `logreg_sobremuestreo` con **umbral 0,55** (recall 0,755, precisión 0,152).
+La decisión se guardó en [`reports/comparativa_decision.json`](reports/comparativa_decision.json)
+antes de mirar el test. Es el artefacto que usa la API (`modelos/modelo_final.joblib` +
+`modelos/config.json`) y está registrado en MLflow con `stage=final`.
 
 ### Limitaciones
 
@@ -245,8 +296,9 @@ python -m src.evaluacion       # índices 60/20/20 con semilla 42
 python -m src.desbalance       # estrategia y umbral (config.json)
 python -m src.entrenar_final   # artefacto de la API
 python -m src.train            # 5 experimentos en MLflow
+python -m src.registrar_final  # modelo final en MLflow (stage=final)
 python -m src.informe          # métricas del informe (test una sola vez)
-pytest                         # 12 tests
+pytest                         # 16 tests
 ```
 
 ## Estructura del repositorio
