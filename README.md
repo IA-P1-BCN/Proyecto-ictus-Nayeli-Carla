@@ -46,6 +46,12 @@ El artefacto se ajusta **solo con train** (`python -m src.preprocesado`, split 6
 y semilla 42). El mismo objeto lo cargan después los experimentos y la API, así que no hay fuga de datos
 ni transformaciones distintas entre entrenamiento y predicción.
 
+## Evaluación
+
+El protocolo (semilla 42, split 60/20/20 estratificado, métricas fijas, regla de elección
+y evaluación única del test) está en [`docs/evaluacion.md`](docs/evaluacion.md) y se ejecuta
+con `python -m src.evaluacion`. Los índices quedan en `data/splits/splits.npz`.
+
 ## Estructura del repositorio
 
 ```
