@@ -1,0 +1,61 @@
+{
+  "regla": "precisión >= 0.15 en validación; máximo recall; desempate F1 y AUC-ROC",
+  "ganador": "logreg_sobremuestreo",
+  "umbral": 0.55,
+  "validacion": {
+    "logreg_sobremuestreo": {
+      "umbral": 0.55,
+      "recall": 0.7551020408163265,
+      "precision": 0.1522633744855967,
+      "f1": 0.2534246575342466,
+      "auc_roc": 0.8597073465077689,
+      "accuracy": 0.7811244979919679,
+      "matriz_confusion": [
+        [
+          741,
+          206
+        ],
+        [
+          12,
+          37
+        ]
+      ]
+    },
+    "logreg_balanced": {
+      "umbral": 0.6,
+      "recall": 0.673469387755102,
+      "precision": 0.1527777777777778,
+      "f1": 0.2490566037735849,
+      "auc_roc": 0.8635648557205353,
+      "accuracy": 0.8002008032128514,
+      "matriz_confusion": [
+        [
+          764,
+          183
+        ],
+        [
+          16,
+          33
+        ]
+      ]
+    },
+    "red_keras": {
+      "umbral": 0.65,
+      "recall": 0.6326530612244898,
+      "precision": 0.17222222222222222,
+      "f1": 0.27074235807860264,
+      "auc_roc": 0.8534146499148763,
+      "accuracy": 0.8323293172690763,
+      "matriz_confusion": [
+        [
+          798,
+          149
+        ],
+        [
+          18,
+          31
+        ]
+      ]
+    }
+  }
+}
