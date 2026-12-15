@@ -1,0 +1,27 @@
+.git/
+.gitignore
+.env
+.env.example
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Datos y artefactos de experimentación: NO van en la imagen
+data/
+mlruns/
+mlartifacts/
+notebooks/
+reports/
+tests/
+docs/
+pytest.ini
+
+# CSV y hojas de cálculo wherever they are
+*.csv
+*.xlsx
+*.parquet
+
+README.md

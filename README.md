@@ -118,6 +118,30 @@ Respuesta: `probabilidad`, `clase` (según el umbral guardado) y `modelo_version
 `bmi` puede omitirse: el pipeline lo imputa. Los campos inválidos devuelven 422 y, si
 falta el artefacto, `/health` devuelve `degraded` y `/predict` un 503.
 
+## Docker
+
+La imagen instala solo `requirements-api.txt` (sin TensorFlow, MLflow ni notebooks) y copia
+únicamente `api/`, `src/` y `modelos/`. El CSV y `mlruns/` quedan fuera con `.dockerignore`.
+
+```bash
+docker build -t ictus-api .
+docker run -p 8000:8000 ictus-api
+
+# Con compose:
+docker compose up --build
+```
+
+Verificación dentro del contenedor:
+
+```bash
+curl http://127.0.0.1:8000/health
+docker ps                    # el estado debe ser healthy
+```
+
+El `HEALTHCHECK` del `Dockerfile` llama a `/health` cada 30 s. Si el daemon de Docker no
+está arrancado en tu equipo, no se puede ejecutar `docker build`; en ese caso la demo local
+con `uvicorn` sigue funcionando igual.
+
 ## Tests
 
 ```bash
