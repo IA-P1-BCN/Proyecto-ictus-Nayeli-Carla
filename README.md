@@ -118,6 +118,17 @@ Respuesta: `probabilidad`, `clase` (según el umbral guardado) y `modelo_version
 `bmi` puede omitirse: el pipeline lo imputa. Los campos inválidos devuelven 422 y, si
 falta el artefacto, `/health` devuelve `degraded` y `/predict` un 503.
 
+## Tests
+
+```bash
+pytest
+```
+
+`tests/test_preprocesado.py` cubre nulos, tipos, forma de salida, determinismo y categorías
+no vistas; `tests/test_api.py` comprueba `/health`, `/predict` con un paciente válido,
+un paciente sin `bmi` y cuatro entradas inválidas (campo faltante, tipo incorrecto,
+valor fuera de rango y categoría desconocida). Usan fixtures pequeñas: no leen el CSV.
+
 ## Estructura del repositorio
 
 ```
