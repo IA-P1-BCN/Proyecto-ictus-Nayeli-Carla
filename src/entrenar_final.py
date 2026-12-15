@@ -18,7 +18,15 @@ from sklearn.linear_model import LogisticRegression
 
 from src.desbalance import sobremuestrear
 from src.evaluacion import calcular_metricas, cargar_splits
-from src.preprocesado import RUTA_DATOS, SEMILLA, crear_pipeline, preparar_datos
+from src.preprocesado import (
+    CATEGORICAS,
+    FEATURES,
+    NUMERICAS,
+    RUTA_DATOS,
+    SEMILLA,
+    crear_pipeline,
+    preparar_datos,
+)
 
 RUTA_CONFIG = Path("modelos/config.json")
 RUTA_MODELO = Path("modelos/modelo_final.joblib")
@@ -48,6 +56,22 @@ def entrenar() -> Path:
     metricas = calcular_metricas(
         y.iloc[idx_val], y_prob, umbral=config["umbral"], nombre="modelo_final"
     )
+
+    # Everything needed to use the artifact without the notebooks (issue #10)
+    config.update(
+        {
+            "modelo": f"logreg_{config['estrategia']}",
+            "artefacto": RUTA_MODELO.name,
+            "features": FEATURES,
+            "numericas": NUMERICAS,
+            "categoricas": CATEGORICAS,
+            "entrenado_con": "train (60 %, splits.npz)",
+            "metricas_validacion": {
+                k: metricas[k] for k in ("recall", "precision", "f1", "auc_roc", "accuracy")
+            },
+        }
+    )
+    RUTA_CONFIG.write_text(json.dumps(config, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Modelo guardado en {RUTA_MODELO}")
     print(
         "Validación -> recall {recall:.3f} | precisión {precision:.3f} | "
