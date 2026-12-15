@@ -1,0 +1,59 @@
+[
+  {
+    "experimento": "logreg_sobremuestreo",
+    "umbral": 0.55,
+    "recall": 0.66,
+    "precision": 0.1375,
+    "f1": 0.22758620689655173,
+    "auc_roc": 0.808363252375924,
+    "accuracy": 0.7753259779338014,
+    "matriz_confusion": [
+      [
+        740,
+        207
+      ],
+      [
+        17,
+        33
+      ]
+    ]
+  },
+  {
+    "experimento": "logreg_balanced",
+    "umbral": 0.6,
+    "recall": 0.6,
+    "precision": 0.14354066985645933,
+    "f1": 0.23166023166023167,
+    "auc_roc": 0.8122280887011616,
+    "accuracy": 0.8004012036108324,
+    "matriz_confusion": [
+      [
+        768,
+        179
+      ],
+      [
+        20,
+        30
+      ]
+    ]
+  },
+  {
+    "experimento": "red_keras",
+    "umbral": 0.65,
+    "recall": 0.56,
+    "precision": 0.15217391304347827,
+    "f1": 0.23931623931623933,
+    "auc_roc": 0.817571277719113,
+    "accuracy": 0.8214643931795386,
+    "matriz_confusion": [
+      [
+        791,
+        156
+      ],
+      [
+        22,
+        28
+      ]
+    ]
+  }
+]
