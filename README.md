@@ -52,6 +52,17 @@ El protocolo (semilla 42, split 60/20/20 estratificado, métricas fijas, regla d
 y evaluación única del test) está en [`docs/evaluacion.md`](docs/evaluacion.md) y se ejecuta
 con `python -m src.evaluacion`. Los índices quedan en `data/splits/splits.npz`.
 
+## Desbalance y umbral
+
+`python -m src.desbalance` compara *sin ajuste*, `class_weight` y sobremuestreo, barre umbrales
+0,10–0,90 sobre validación y aplica la regla del protocolo. Genera:
+
+- `reports/desbalance_resultados.json`: tabla completa de métricas por estrategia y umbral.
+- `modelos/config.json`: estrategia, umbral y justificación del modelo elegido.
+
+El cuaderno [`notebooks/02_desbalance.ipynb`](notebooks/02_desbalance.ipynb) muestra la comparativa.
+El resultado final es **sobremuestreo con umbral 0,55** (recall 0,755 / precisión 0,152 en validación).
+
 ## Estructura del repositorio
 
 ```

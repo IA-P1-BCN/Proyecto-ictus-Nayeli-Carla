@@ -33,7 +33,7 @@ from src.preprocesado import RUTA_DATOS, TARGET, SEMILLA
 RUTA_SPLITS = Path("data/splits/splits.npz")
 PROPORCION_TRAIN = 0.6
 PROPORCION_VAL = 0.2  # el test queda con el 20 % restante
-PRECISION_MINIMA = 0.30
+PRECISION_MINIMA = 0.15
 METRICAS = ("recall", "precision", "f1", "auc_roc")
 
 

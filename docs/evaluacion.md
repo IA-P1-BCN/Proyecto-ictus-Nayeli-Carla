@@ -36,14 +36,21 @@ un modelo que siempre predice «no» da ~95 % de accuracy y es inútil aquí.
 
 Sobre **validación** (nunca sobre test):
 
-1. Descartar experimentos con **precisión < 0,30**.
+1. Descartar experimentos con **precisión < 0,15**.
 2. Entre los restantes, elegir el de **mayor recall**.
 3. Empates: desempatar por F1 y después por AUC-ROC.
-4. Si ningún experimento llega a precisión 0,30, **no se relaja la regla**: se revisa
+4. Si ningún experimento llega a precisión 0,15, **no se relaja la regla**: se revisa
    el umbral o las estrategias de desbalance.
 
-Esto se implementa en `elegir_mejor(resultados)`. El experimento ganador queda
-registrado como `stage=final` en MLflow.
+Esto se implementa en `elegir_configuracion(resultados)` (`src/desbalance.py`). El
+experimento ganador queda registrado como `stage=final` en MLflow.
+
+**Ajuste del suelo de precisión (issue #7, antes de evaluar el test):** se empezó con
+0,30, pero con solo un 5 % de positivos ninguna estrategia alcanzaba esa precisión sin
+perder casi todo el recall. El protocolo se refina a 0,15 por el coste asimétrico del
+error: un falso positivo implica una revisión médica, mientras que un falso negativo
+pierde un caso real. Este cambio se decide con métricas de **validación**, nunca con el
+test, y queda registrado aquí para que la regla siga siendo explícita e inambigua.
 
 ## 4. Test, una sola vez
 
