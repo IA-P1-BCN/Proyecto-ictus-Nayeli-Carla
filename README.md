@@ -2,7 +2,7 @@
 
 ## Puesta en marcha
 
-Requiere Python 3.12.
+Requiere Python 3.12 o superior (probado también con 3.14, incluido TensorFlow 2.22).
 
 ```bash
 # 1. Clonar y entrar
@@ -11,7 +11,9 @@ cd Proyecto-ictus-Nayeli-Carla
 
 # 2. Entorno virtual e instalación
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate          # bash/zsh (macOS, Linux)
+# source .venv/bin/activate.fish   # fish
+# .venv\Scripts\activate           # Windows
 pip install -r requirements.txt
 
 # 3. Configuración (opcional pero recomendada)
@@ -130,6 +132,31 @@ curl -X POST http://127.0.0.1:8000/predict \
 Respuesta: `probabilidad`, `clase` (según el umbral guardado) y `modelo_version`.
 `bmi` puede omitirse: el pipeline lo imputa. Los campos inválidos devuelven 422 y, si
 falta el artefacto, `/health` devuelve `degraded` y `/predict` un 503.
+
+## Demo (Streamlit)
+
+```bash
+python -m src.entrenar_final   # solo si falta modelos/modelo_final.joblib
+streamlit run app.py           # abre http://localhost:8501
+```
+
+[`app.py`](app.py) carga el artefacto final y usa la misma función `predecir_paciente()` que
+la API, así que da el mismo resultado sin arrancar la API y sin reentrenar nada.
+
+- **Formulario** con los 10 campos del paciente. El BMI puede marcarse como desconocido: lo imputa el pipeline.
+- **Resultado:** probabilidad, umbral (0,55) y un mensaje sin alarmismo («prioridad de revisión» o
+  «sin prioridad según el modelo», con el aviso de que no descarta el riesgo).
+- **¿Qué ha pesado?:** los factores que más suben o bajan la probabilidad de ese paciente
+  (coeficiente × valor estandarizado).
+- **Barra lateral:** métricas de validación y test, regla de elección y limitaciones.
+
+Casos precargados (pacientes reales de validación) para una demo de menos de 2 minutos:
+
+| Botón | Paciente | Probabilidad | Para qué sirve |
+| --- | --- | --- | --- |
+| Alto riesgo | 80 años, hipertensión, cardiopatía, glucosa 175 | 92 % | Ictus real que el modelo detecta |
+| Bajo riesgo | 25 años, sin factores de riesgo | 2 % | Paciente sano que no se marca |
+| Caso que el modelo falla | 59 años, sin hipertensión ni cardiopatía | 45 % | Ictus real por debajo del umbral: el límite del modelo |
 
 ## Docker
 
@@ -308,6 +335,7 @@ pytest                         # 16 tests
 ├── notebooks/       # EDA y experimentación
 ├── src/             # preprocesado, entrenamiento, predicción
 ├── api/             # FastAPI
+├── app.py           # demo de Streamlit
 ├── modelos/         # artefactos (pipeline + configuración)
 ├── tests/           # pytest
 ├── docs/            # protocolo de evaluación e informe
