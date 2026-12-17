@@ -129,9 +129,41 @@ curl -X POST http://127.0.0.1:8000/predict \
   }'
 ```
 
-Respuesta: `probabilidad`, `clase` (según el umbral guardado) y `modelo_version`.
+Respuesta: `probabilidad`, `clase` (según el umbral guardado), `umbral`, `modelo_version` y `registro_id` (ver «Registro de predicciones»).
 `bmi` puede omitirse: el pipeline lo imputa. Los campos inválidos devuelven 422 y, si
 falta el artefacto, `/health` devuelve `degraded` y `/predict` un 503.
+
+## Registro de predicciones (base de datos)
+
+Cada `POST /predict` se guarda automáticamente con SQLAlchemy en la tabla `predicciones`
+([`src/db.py`](src/db.py)). La base de datos se elige con la variable `DATABASE_URL`:
+
+| Entorno | `DATABASE_URL` |
+| --- | --- |
+| Local (por defecto) | `sqlite:///predictions.db` (archivo ignorado por Git) |
+| Producción | `postgresql://usuario:clave@host/bd` (por ejemplo, Postgres de Render) |
+
+Esquema de la tabla `predicciones`:
+
+| Columna | Tipo | Contenido |
+| --- | --- | --- |
+| `id` | entero (PK) | Identificador; la API lo devuelve como `registro_id` |
+| `creado_en` | fecha y hora | Momento de la predicción, en UTC |
+| `entrada` | JSON | Los 10 campos del paciente tal como llegaron (`bmi` puede ser `null`) |
+| `probabilidad` | real | Probabilidad de ictus que da el modelo |
+| `clase` | entero | 0 o 1, según el umbral |
+| `umbral` | real | Umbral usado (0,55) |
+| `modelo_version` | texto | Versión del artefacto (`config.json`) |
+
+Consultar los registros:
+
+```bash
+curl "http://127.0.0.1:8000/predicciones?limite=10"   # API: de la más reciente a la más antigua
+python -m src.db --limite 10                         # terminal
+```
+
+Si la base de datos falla, **la API sigue prediciendo**: el error queda en el log,
+`registro_id` vale `null` y `/health` indica `"base_datos": "no disponible"`.
 
 ## Demo (Streamlit)
 
@@ -197,6 +229,10 @@ valor fuera de rango y categoría desconocida). Usan fixtures pequeñas: no leen
 `predecir_paciente()` aplica el umbral guardado, el modelo se carga y predice en un proceso
 limpio y, paciente a paciente, reproduce las métricas de validación del notebook
 `05_comparativa.ipynb`. Este último test se salta si no está el CSV.
+
+`tests/test_db.py` comprueba que cada predicción se guarda y se puede consultar, que la API
+responde aunque falle el guardado y que las URLs de Postgres se adaptan al driver. Los tests
+usan una SQLite temporal (`tests/conftest.py`), nunca `predictions.db`.
 
 ## Informe de rendimiento
 
@@ -325,7 +361,7 @@ python -m src.entrenar_final   # artefacto de la API
 python -m src.train            # 5 experimentos en MLflow
 python -m src.registrar_final  # modelo final en MLflow (stage=final)
 python -m src.informe          # métricas del informe (test una sola vez)
-pytest                         # 16 tests
+pytest                         # 24 tests
 ```
 
 ## Estructura del repositorio
