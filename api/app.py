@@ -6,6 +6,7 @@ Arranque:
 
 Endpoints:
 
+    GET  /              -> redirige a /docs (documentación interactiva)
     GET  /health        -> estado del modelo y de la base de datos
     POST /predict       -> probabilidad, clase y umbral usado (se guarda en la BD)
     GET  /predicciones  -> últimas predicciones guardadas
@@ -18,6 +19,7 @@ from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 from src import db
@@ -76,6 +78,12 @@ class Prediccion(BaseModel):
     registro_id: int | None = Field(
         default=None, description="Id en la base de datos; null si no se pudo guardar."
     )
+
+
+@app.get("/", include_in_schema=False)
+def inicio() -> RedirectResponse:
+    """La raíz no tiene contenido propio: lleva a la documentación interactiva."""
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/health")

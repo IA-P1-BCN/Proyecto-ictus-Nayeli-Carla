@@ -106,7 +106,7 @@ python -m src.entrenar_final
 uvicorn api.app:app --reload
 ```
 
-La documentación interactiva está en `http://127.0.0.1:8000/docs`. Comprobación rápida:
+La documentación interactiva está en `http://127.0.0.1:8000/docs` (la raíz `/` redirige ahí). Comprobación rápida:
 
 ```bash
 curl http://127.0.0.1:8000/health
@@ -240,10 +240,10 @@ El repositorio no contiene secretos: la contraseña de Postgres la genera Render
 
 Cada merge en `main` vuelve a desplegar la API automáticamente.
 
-**URL pública:** https://ictus-api.onrender.com (pendiente de confirmar tras el primer despliegue)
+**URL pública:** https://ictus-api-jnho.onrender.com (documentación interactiva en [`/docs`](https://ictus-api-jnho.onrender.com/docs)). Verificada el 17/12/2026: `/health`, `/predict` y `/predicciones` responden y las predicciones se guardan en Postgres.
 
 ```bash
-URL=https://ictus-api.onrender.com
+URL=https://ictus-api-jnho.onrender.com
 curl $URL/health                       # {"status": "ok", ..., "base_datos": "ok"}
 curl -X POST $URL/predict -H "Content-Type: application/json" -d '{"gender": "Female", "age": 67, "hypertension": 0, "heart_disease": 1, "ever_married": "Yes", "work_type": "Private", "Residence_type": "Urban", "avg_glucose_level": 228.69, "bmi": 36.6, "smoking_status": "formerly smoked"}'
 curl "$URL/predicciones?limite=5"
@@ -411,7 +411,7 @@ python -m src.entrenar_final   # artefacto de la API
 python -m src.train            # 5 experimentos en MLflow
 python -m src.registrar_final  # modelo final en MLflow (stage=final)
 python -m src.informe          # métricas del informe (test una sola vez)
-pytest                         # 24 tests
+pytest                         # 25 tests
 ```
 
 ## Estructura del repositorio
