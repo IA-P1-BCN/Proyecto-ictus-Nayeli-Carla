@@ -1,0 +1,31 @@
+# ---- Datos (no se suben a Git) ----
+stroke_dataset.csv
+stroke_dataset.xlsx
+data/*.csv
+data/*.xlsx
+data/*.parquet
+
+# ---- Entornos y secretos ----
+.venv/
+venv/
+.env
+.env.local
+
+# ---- MLflow ----
+mlruns/
+mlartifacts/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.coverage
+
+# ---- Sistema operativo ----
+.DS_Store
+Thumbs.db
+
+# ---- Base de datos local de predicciones ----
+*.db

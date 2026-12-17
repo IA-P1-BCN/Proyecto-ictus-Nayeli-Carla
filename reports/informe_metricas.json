@@ -1,0 +1,251 @@
+{
+  "configuracion": {
+    "version": "1.0.0",
+    "semilla": 42,
+    "estrategia": "sobremuestreo",
+    "umbral": 0.55,
+    "precision_minima": 0.15,
+    "metrica_principal": "recall",
+    "seleccion": "sobremuestreo@0.55",
+    "justificacion": "Se maximiza recall en validación entre los experimentos con precisión >= 0.15. Gana sobremuestreo@0.55 con recall 0.755 y precisión 0.152. El suelo se fijó antes de mirar el test (ver docs/evaluacion.md): en cribado, un falso positivo solo implica revisión médica, mientras que un falso negativo pierde un caso real.",
+    "mejores_por_estrategia": [
+      {
+        "experimento": "class_weight@0.60",
+        "umbral": 0.6,
+        "recall": 0.673469387755102,
+        "precision": 0.1527777777777778,
+        "f1": 0.2490566037735849,
+        "auc_roc": 0.8635648557205353,
+        "accuracy": 0.8002008032128514,
+        "matriz_confusion": [
+          [
+            764,
+            183
+          ],
+          [
+            16,
+            33
+          ]
+        ],
+        "estrategia": "class_weight",
+        "cumple_regla": true
+      },
+      {
+        "experimento": "sin_ajuste@0.10",
+        "umbral": 0.1,
+        "recall": 0.6122448979591837,
+        "precision": 0.18518518518518517,
+        "f1": 0.2843601895734597,
+        "auc_roc": 0.8667327543477792,
+        "accuracy": 0.8483935742971888,
+        "matriz_confusion": [
+          [
+            815,
+            132
+          ],
+          [
+            19,
+            30
+          ]
+        ],
+        "estrategia": "sin_ajuste",
+        "cumple_regla": true
+      },
+      {
+        "experimento": "sobremuestreo@0.55",
+        "umbral": 0.55,
+        "recall": 0.7551020408163265,
+        "precision": 0.1522633744855967,
+        "f1": 0.2534246575342466,
+        "auc_roc": 0.8597073465077689,
+        "accuracy": 0.7811244979919679,
+        "matriz_confusion": [
+          [
+            741,
+            206
+          ],
+          [
+            12,
+            37
+          ]
+        ],
+        "estrategia": "sobremuestreo",
+        "cumple_regla": true
+      }
+    ]
+  },
+  "umbral": 0.55,
+  "metricas": {
+    "train": {
+      "experimento": "train",
+      "umbral": 0.55,
+      "recall": 0.7986577181208053,
+      "precision": 0.15514993481095177,
+      "f1": 0.259825327510917,
+      "auc_roc": 0.8491197628430467,
+      "accuracy": 0.7730923694779116,
+      "matriz_confusion": [
+        [
+          2191,
+          648
+        ],
+        [
+          30,
+          119
+        ]
+      ]
+    },
+    "validacion": {
+      "experimento": "validacion",
+      "umbral": 0.55,
+      "recall": 0.7551020408163265,
+      "precision": 0.1522633744855967,
+      "f1": 0.2534246575342466,
+      "auc_roc": 0.8597073465077689,
+      "accuracy": 0.7811244979919679,
+      "matriz_confusion": [
+        [
+          741,
+          206
+        ],
+        [
+          12,
+          37
+        ]
+      ]
+    },
+    "test": {
+      "experimento": "test",
+      "umbral": 0.55,
+      "recall": 0.66,
+      "precision": 0.1375,
+      "f1": 0.22758620689655173,
+      "auc_roc": 0.808363252375924,
+      "accuracy": 0.7753259779338014,
+      "matriz_confusion": [
+        [
+          740,
+          207
+        ],
+        [
+          17,
+          33
+        ]
+      ]
+    }
+  },
+  "modelo_tonto_test": {
+    "experimento": "tonto",
+    "umbral": 0.5,
+    "recall": 0.0,
+    "precision": 0.0,
+    "f1": 0.0,
+    "auc_roc": 0.5,
+    "accuracy": 0.9498495486459378,
+    "matriz_confusion": [
+      [
+        947,
+        0
+      ],
+      [
+        50,
+        0
+      ]
+    ]
+  },
+  "variables_importantes": [
+    {
+      "variable": "age",
+      "coeficiente": 1.9203180197743868
+    },
+    {
+      "variable": "work_type_children",
+      "coeficiente": 1.788982590307157
+    },
+    {
+      "variable": "work_type_Govt_job",
+      "coeficiente": -0.7818986041662704
+    },
+    {
+      "variable": "smoking_status_smokes",
+      "coeficiente": 0.5981771307359306
+    },
+    {
+      "variable": "work_type_Self-employed",
+      "coeficiente": -0.449798754645219
+    },
+    {
+      "variable": "work_type_Private",
+      "coeficiente": -0.44618301469347504
+    },
+    {
+      "variable": "smoking_status_never smoked",
+      "coeficiente": -0.3760291467282002
+    },
+    {
+      "variable": "bmi",
+      "coeficiente": 0.2241078252772502
+    },
+    {
+      "variable": "avg_glucose_level",
+      "coeficiente": 0.2214535393793801
+    },
+    {
+      "variable": "hypertension",
+      "coeficiente": 0.2121859559734833
+    }
+  ],
+  "comparativa_mlflow": [
+    {
+      "experimento": "baseline_logreg",
+      "backend": "sklearn-MLP",
+      "umbral": 0.5,
+      "accuracy": 0.9508032128514057,
+      "auc_roc": 0.8667327543477792,
+      "f1": 0.0,
+      "precision": 0.0,
+      "recall": 0.0
+    },
+    {
+      "experimento": "red_base",
+      "backend": "sklearn-MLP",
+      "umbral": 0.5,
+      "accuracy": 0.9427710843373494,
+      "auc_roc": 0.7872335840355149,
+      "f1": 0.12307692307692308,
+      "precision": 0.25,
+      "recall": 0.08163265306122448
+    },
+    {
+      "experimento": "red_class_weight",
+      "backend": "sklearn-MLP",
+      "umbral": 0.5,
+      "accuracy": 0.8644578313253012,
+      "auc_roc": 0.7476456263603646,
+      "f1": 0.21052631578947367,
+      "precision": 0.14754098360655737,
+      "recall": 0.3673469387755102
+    },
+    {
+      "experimento": "red_regularizada",
+      "backend": "sklearn-MLP",
+      "umbral": 0.55,
+      "accuracy": 0.7821285140562249,
+      "auc_roc": 0.8507855095575717,
+      "f1": 0.2593856655290102,
+      "precision": 0.1557377049180328,
+      "recall": 0.7755102040816326
+    },
+    {
+      "experimento": "red_umbral",
+      "backend": "sklearn-MLP",
+      "umbral": 0.55,
+      "accuracy": 0.8704819277108434,
+      "auc_roc": 0.7476456263603646,
+      "f1": 0.18867924528301888,
+      "precision": 0.13636363636363635,
+      "recall": 0.30612244897959184
+    }
+  ],
+  "diferencia_train_test_recall": 0.1386577181208053
+}

@@ -1,0 +1,14 @@
+# Dependencias mínimas para servir la API en el contenedor.
+# El resto (TensorFlow, MLflow, pytest, notebooks...) se usa solo en desarrollo.
+numpy==2.5.5
+pandas==2.3.3
+scikit-learn==1.9.1
+joblib==1.6.0
+fastapi==0.168.1
+uvicorn==0.56.0
+pydantic==2.14.4
+python-multipart==0.0.20
+
+# Registro de predicciones (issue #14): SQLite local o Postgres en Render
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.10

@@ -1,0 +1,64 @@
+{
+  "semilla": 42,
+  "umbral": 0.5,
+  "parametros": {
+    "layers": [
+      32,
+      16
+    ],
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "max_epochs": 300,
+    "patience": 20
+  },
+  "class_weight": {
+    "0": 0.5262416343783022,
+    "1": 10.026845637583893
+  },
+  "epocas_entrenadas": 33,
+  "mejor_epoca": 13,
+  "nota": "Métricas de train y validación. El test no se ha evaluado.",
+  "resultados": [
+    {
+      "experimento": "red_keras",
+      "umbral": 0.5,
+      "recall": 0.87248322147651,
+      "precision": 0.1337448559670782,
+      "f1": 0.231935771632471,
+      "auc_roc": 0.8552779951348782,
+      "accuracy": 0.7118473895582329,
+      "matriz_confusion": [
+        [
+          1997,
+          842
+        ],
+        [
+          19,
+          130
+        ]
+      ],
+      "split": "train"
+    },
+    {
+      "experimento": "red_keras",
+      "umbral": 0.5,
+      "recall": 0.8367346938775511,
+      "precision": 0.1331168831168831,
+      "f1": 0.22969187675070027,
+      "auc_roc": 0.8534146499148763,
+      "accuracy": 0.7238955823293173,
+      "matriz_confusion": [
+        [
+          680,
+          267
+        ],
+        [
+          8,
+          41
+        ]
+      ],
+      "split": "validacion"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "version": "1.0.0",
+  "semilla": 42,
+  "estrategia": "sobremuestreo",
+  "umbral": 0.55,
+  "precision_minima": 0.15,
+  "metrica_principal": "recall",
+  "seleccion": "sobremuestreo@0.55",
+  "justificacion": "Se maximiza recall en validación entre los experimentos con precisión >= 0.15. Gana sobremuestreo@0.55 con recall 0.755 y precisión 0.152. El suelo se fijó antes de mirar el test (ver docs/evaluacion.md): en cribado, un falso positivo solo implica revisión médica, mientras que un falso negativo pierde un caso real.",
+  "mejores_por_estrategia": [
+    {
+      "experimento": "class_weight@0.60",
+      "umbral": 0.6,
+      "recall": 0.673469387755102,
+      "precision": 0.1527777777777778,
+      "f1": 0.2490566037735849,
+      "auc_roc": 0.8635648557205353,
+      "accuracy": 0.8002008032128514,
+      "matriz_confusion": [
+        [
+          764,
+          183
+        ],
+        [
+          16,
+          33
+        ]
+      ],
+      "estrategia": "class_weight",
+      "cumple_regla": true
+    },
+    {
+      "experimento": "sin_ajuste@0.10",
+      "umbral": 0.1,
+      "recall": 0.6122448979591837,
+      "precision": 0.18518518518518517,
+      "f1": 0.2843601895734597,
+      "auc_roc": 0.8667327543477792,
+      "accuracy": 0.8483935742971888,
+      "matriz_confusion": [
+        [
+          815,
+          132
+        ],
+        [
+          19,
+          30
+        ]
+      ],
+      "estrategia": "sin_ajuste",
+      "cumple_regla": true
+    },
+    {
+      "experimento": "sobremuestreo@0.55",
+      "umbral": 0.55,
+      "recall": 0.7551020408163265,
+      "precision": 0.1522633744855967,
+      "f1": 0.2534246575342466,
+      "auc_roc": 0.8597073465077689,
+      "accuracy": 0.7811244979919679,
+      "matriz_confusion": [
+        [
+          741,
+          206
+        ],
+        [
+          12,
+          37
+        ]
+      ],
+      "estrategia": "sobremuestreo",
+      "cumple_regla": true
+    }
+  ],
+  "modelo": "logreg_sobremuestreo",
+  "artefacto": "modelo_final.joblib",
+  "features": [
+    "age",
+    "hypertension",
+    "heart_disease",
+    "avg_glucose_level",
+    "bmi",
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "numericas": [
+    "age",
+    "hypertension",
+    "heart_disease",
+    "avg_glucose_level",
+    "bmi"
+  ],
+  "categoricas": [
+    "gender",
+    "ever_married",
+    "work_type",
+    "Residence_type",
+    "smoking_status"
+  ],
+  "entrenado_con": "train (60 %, splits.npz)",
+  "metricas_validacion": {
+    "recall": 0.7551020408163265,
+    "precision": 0.1522633744855967,
+    "f1": 0.2534246575342466,
+    "auc_roc": 0.8597073465077689,
+    "accuracy": 0.7811244979919679
+  }
+}
