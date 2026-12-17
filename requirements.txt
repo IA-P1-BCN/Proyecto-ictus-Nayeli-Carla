@@ -26,3 +26,4 @@ python-dotenv==1.2.4
 # Tests y persistencia
 pytest==9.0.2
 sqlalchemy==2.1.10
+psycopg[binary]==3.3.10

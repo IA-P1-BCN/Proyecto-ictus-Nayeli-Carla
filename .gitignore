@@ -26,3 +26,6 @@ __pycache__/
 # ---- Sistema operativo ----
 .DS_Store
 Thumbs.db
+
+# ---- Base de datos local de predicciones ----
+*.db
