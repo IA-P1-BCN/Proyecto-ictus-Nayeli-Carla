@@ -196,12 +196,18 @@ La imagen instala solo `requirements-api.txt` (sin TensorFlow, MLflow ni noteboo
 únicamente `api/`, `src/` y `modelos/`. El CSV y `mlruns/` quedan fuera con `.dockerignore`.
 
 ```bash
+# Solo la API (guarda las predicciones en una SQLite dentro del contenedor):
 docker build -t ictus-api .
 docker run -p 8000:8000 ictus-api
 
-# Con compose:
+# API + Postgres, igual que en Render:
 docker compose up --build
+API_PORT=8001 docker compose up --build   # si el puerto 8000 ya está ocupado
 ```
+
+El contenedor escucha en el puerto de la variable `PORT` (8000 por defecto; Render usa 10000).
+Con compose, las predicciones se guardan en el servicio `db` (Postgres 17, volumen `pgdata`).
+Sus credenciales son solo para el entorno local.
 
 Verificación dentro del contenedor:
 
@@ -213,6 +219,50 @@ docker ps                    # el estado debe ser healthy
 El `HEALTHCHECK` del `Dockerfile` llama a `/health` cada 30 s. Si el daemon de Docker no
 está arrancado en tu equipo, no se puede ejecutar `docker build`; en ese caso la demo local
 con `uvicorn` sigue funcionando igual.
+
+## Despliegue en Render
+
+La API está pensada para desplegarse en [Render](https://render.com) con el plan gratuito.
+[`render.yaml`](render.yaml) es un *Blueprint*: Render lo lee y crea dos recursos conectados.
+
+| Recurso | Qué es |
+| --- | --- |
+| `ictus-api` | Servicio web que construye el `Dockerfile` desde la rama `main` |
+| `ictus-db` | Postgres gratuito; su URL se inyecta en `DATABASE_URL` |
+
+El repositorio no contiene secretos: la contraseña de Postgres la genera Render.
+
+**Desplegar (una sola vez):**
+
+1. En Render: **New → Blueprint** y conectar este repositorio de GitHub.
+2. Render detecta `render.yaml` y muestra `ictus-api` e `ictus-db`. Pulsar **Apply**.
+3. Esperar a que termine el primer despliegue (unos minutos) y abrir la URL del servicio.
+
+Cada merge en `main` vuelve a desplegar la API automáticamente.
+
+**URL pública:** https://ictus-api.onrender.com (pendiente de confirmar tras el primer despliegue)
+
+```bash
+URL=https://ictus-api.onrender.com
+curl $URL/health                       # {"status": "ok", ..., "base_datos": "ok"}
+curl -X POST $URL/predict -H "Content-Type: application/json" -d '{"gender": "Female", "age": 67, "hypertension": 0, "heart_disease": 1, "ever_married": "Yes", "work_type": "Private", "Residence_type": "Urban", "avg_glucose_level": 228.69, "bmi": 36.6, "smoking_status": "formerly smoked"}'
+curl "$URL/predicciones?limite=5"
+```
+
+La documentación interactiva está en `$URL/docs`.
+
+**Limitaciones del plan gratuito:**
+
+- **Arranque en frío:** el servicio se duerme tras 15 minutos sin peticiones. La siguiente
+  petición tarda alrededor de un minuto en responder. Antes de una demo, abrir `/health` y esperar
+  a que conteste.
+- **Postgres caduca a los 30 días** de crearse (más 14 días de gracia) y no tiene copias de
+  seguridad. Solo puede haber una base de datos gratuita por cuenta.
+- Recursos mínimos: suficiente para este modelo, pero lento si llegan muchas peticiones a la vez.
+
+**Plan B si Render falla o está dormido:** la misma API en local, con `uvicorn api.app:app`
+(SQLite) o con `docker compose up --build` (Postgres). La app de Streamlit no depende de la
+API: `streamlit run app.py` funciona sin internet.
 
 ## Tests
 
@@ -372,6 +422,7 @@ pytest                         # 24 tests
 ├── src/             # preprocesado, entrenamiento, predicción
 ├── api/             # FastAPI
 ├── app.py           # demo de Streamlit
+├── render.yaml      # despliegue en Render (API + Postgres)
 ├── modelos/         # artefactos (pipeline + configuración)
 ├── tests/           # pytest
 ├── docs/            # protocolo de evaluación y guion de la demo
