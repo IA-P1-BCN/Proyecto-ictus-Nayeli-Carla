@@ -1,8 +1,30 @@
+# API + Postgres en local, igual que en Render (issue #18).
+#   docker compose up --build
+# Las credenciales de Postgres son solo para este entorno local, no son secretos de producción.
 services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ictus
+      POSTGRES_USER: ictus
+      POSTGRES_PASSWORD: ictus_local
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ictus -d ictus"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"   # puerto en tu equipo: API_PORT=8001 docker compose up
+    environment:
+      DATABASE_URL: postgresql://ictus:ictus_local@db:5432/ictus
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
@@ -10,3 +32,6 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+
+volumes:
+  pgdata:

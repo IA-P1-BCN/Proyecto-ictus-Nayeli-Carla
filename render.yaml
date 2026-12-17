@@ -1,0 +1,26 @@
+# Blueprint de Render (issue #18): API + Postgres, ambos en el plan gratuito.
+# En Render: New > Blueprint > elegir este repositorio. Render lee este archivo y crea todo.
+# No contiene secretos: la contraseña de Postgres la genera Render y la inyecta en DATABASE_URL.
+
+databases:
+  - name: ictus-db
+    plan: free
+    region: frankfurt
+    databaseName: ictus
+    user: ictus
+
+services:
+  - type: web
+    name: ictus-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    branch: main               # se despliega lo que está en main (la versión entregada)
+    autoDeployTrigger: commit  # cada merge en main redepliega
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ictus-db
+          property: connectionString
