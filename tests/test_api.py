@@ -73,3 +73,9 @@ def test_predict_sin_bmi(client):
 def test_predict_entrada_invalida(client, cuerpo):
     respuesta = client.post("/predict", json=cuerpo)
     assert respuesta.status_code == 422
+
+
+def test_raiz_redirige_a_docs(client):
+    respuesta = client.get("/", follow_redirects=False)
+    assert respuesta.status_code == 307
+    assert respuesta.headers["location"] == "/docs"
